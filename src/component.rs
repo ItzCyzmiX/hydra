@@ -1,23 +1,23 @@
-use crate::{ctx::Ctx, engine::Sdl3Result, enums::Event, renderer::Renderer};
+use crate::{ctx::Ctx, engine::EngineResult, enums::Event, renderer::Renderer};
 
 pub trait Component<S> {
     fn create(state: &mut S, ctx: &mut Ctx, _gfx: &mut Renderer) -> Self
     where
         Self: Sized;
 
-    fn on(&mut self, _state: &mut S, _ctx: &mut Ctx, _event: &Event) -> Sdl3Result {
+    fn on(&mut self, _state: &mut S, _ctx: &mut Ctx, _event: &Event) -> EngineResult<()> {
         Ok(())
     }
 
-    fn update(&mut self, _state: &mut S, _ctx: &mut Ctx) -> Sdl3Result {
+    fn update(&mut self, _state: &mut S, _ctx: &mut Ctx) -> EngineResult<()> {
         Ok(())
     }
 
-    fn draw(&mut self, _state: &S, _gfx: &mut Renderer) -> Sdl3Result {
+    fn draw(&mut self, _state: &S, _gfx: &mut Renderer) -> EngineResult<()> {
         Ok(())
     }
 
-    fn kill(&mut self, _state: &mut S, _ctx: &mut Ctx) -> Sdl3Result {
+    fn kill(&mut self, _state: &mut S, _ctx: &mut Ctx) -> EngineResult<()> {
         Ok(())
     }
 }

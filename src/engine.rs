@@ -14,7 +14,7 @@ use crate::{renderer::Renderer, window::Window};
 use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 
-pub type Sdl3Result = Result<(), String>;
+pub type EngineResult<T> = Result<T, String>;
 
 pub struct Engine<T> {
     renderer: Option<Renderer>,
@@ -54,7 +54,7 @@ impl<T> Drop for Engine<T> {
 }
 
 impl<T> Engine<T> {
-    pub fn new(state: T) -> Result<Engine<T>, String> {
+    pub fn new(state: T) -> EngineResult<Engine<T>> {
         unsafe {
             if !SDL_Init(0x20 | 0x400) {
                 return Err(CStr::from_ptr(SDL_GetError())
@@ -78,7 +78,7 @@ impl<T> Engine<T> {
         width: u32,
         height: u32,
         flags: u64,
-    ) -> Sdl3Result {
+    ) -> EngineResult<()> {
         let title_c = CString::new(title).unwrap();
 
         unsafe {
@@ -110,7 +110,7 @@ impl<T> Engine<T> {
         Ok(())
     }
 
-    fn signal_event_to_components(&mut self, event: Event) -> Sdl3Result {
+    fn signal_event_to_components(&mut self, event: Event) -> EngineResult<()> {
         for comp in self.components.iter_mut() {
             comp.on(&mut self.state, &mut self.ctx, &event)?;
         }
@@ -118,7 +118,7 @@ impl<T> Engine<T> {
         Ok(())
     }
 
-    pub fn run(&mut self) -> Sdl3Result {
+    pub fn run(&mut self) -> EngineResult<()> {
         unsafe {
             let Some(sdl_renderer) = self.renderer.as_ref().map(|r| r.sdl_renderer) else {
                 return Err(sdl_error());

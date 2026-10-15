@@ -1,5 +1,6 @@
-use crate::engine::Sdl3Result;
-use crate::enums::{Color, DrawMode};
+use crate::color::Color;
+use crate::engine::EngineResult;
+use crate::enums::DrawMode;
 use crate::sdl::{
     SDL_DestroyRenderer, SDL_FRect, SDL_RenderFillRect, SDL_RenderLine, SDL_RenderPoint,
     SDL_RenderRect, SDL_SetRenderDrawColor,
@@ -8,6 +9,7 @@ use crate::sdl_image::SDL_RenderTexture;
 use crate::shapes::{Point, Rect};
 use crate::sprite::{Sprite, SpriteManager};
 use crate::utils::sdl_error;
+
 #[derive(Debug)]
 pub struct Renderer {
     pub(crate) sdl_renderer: *mut crate::sdl::SDL_Renderer,
@@ -27,7 +29,7 @@ impl Renderer {
         }
     }
 
-    pub fn draw_rect(&self, rect: Rect, fill: DrawMode) -> Sdl3Result {
+    pub fn draw_rect(&self, rect: Rect, fill: DrawMode) -> EngineResult<()> {
         unsafe {
             let sdl_rect = SDL_FRect {
                 x: rect.x,
@@ -52,7 +54,7 @@ impl Renderer {
         }
     }
 
-    pub fn draw_point(&self, point: Point) -> Sdl3Result {
+    pub fn draw_point(&self, point: Point) -> EngineResult<()> {
         unsafe {
             if !SDL_RenderPoint(self.sdl_renderer, point.x, point.y) {
                 return Err(sdl_error());
@@ -61,7 +63,7 @@ impl Renderer {
         }
     }
 
-    pub fn draw_line(&self, point1: Point, point2: Point) -> Sdl3Result {
+    pub fn draw_line(&self, point1: Point, point2: Point) -> EngineResult<()> {
         unsafe {
             if !SDL_RenderLine(self.sdl_renderer, point1.x, point1.y, point2.x, point2.y) {
                 return Err(sdl_error());
@@ -70,7 +72,7 @@ impl Renderer {
         }
     }
 
-    pub fn draw_sprite(&self, sprite: &mut Sprite) -> Sdl3Result {
+    pub fn draw_sprite(&self, sprite: &mut Sprite) -> EngineResult<()> {
         unsafe {
             if !sprite.raw_texture().is_some() {
                 return Ok(());
@@ -105,7 +107,7 @@ impl Renderer {
         }
     }
 
-    pub fn set_draw_color(&self, c: Color) -> Sdl3Result {
+    pub fn set_draw_color(&self, c: Color) -> EngineResult<()> {
         unsafe {
             if !SDL_SetRenderDrawColor(self.sdl_renderer, c.r, c.g, c.b, c.a) {
                 return Err(sdl_error());

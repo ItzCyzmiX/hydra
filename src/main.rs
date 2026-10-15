@@ -1,8 +1,9 @@
 use hydra::{
+    color::Color,
     component::Component,
     ctx::Ctx,
-    engine,
-    enums::{Color, DrawMode, Event, Keys, MouseButton, WindowFlags},
+    engine::{Engine, EngineResult},
+    enums::{DrawMode, Event, Keys, MouseButton, WindowFlags},
     renderer::Renderer,
     shapes::{Point, Rect},
     sprite::Sprite,
@@ -32,7 +33,7 @@ impl Component<GameState> for Player {
         }
     }
 
-    fn on(&mut self, _state: &mut GameState, ctx: &mut Ctx, event: &Event) -> engine::Sdl3Result {
+    fn on(&mut self, _state: &mut GameState, ctx: &mut Ctx, event: &Event) -> EngineResult<()> {
         match event {
             Event::KeyReleased(key) => match *key {
                 Keys::SPACE => {
@@ -52,7 +53,7 @@ impl Component<GameState> for Player {
         Ok(())
     }
 
-    fn draw(&mut self, _state: &GameState, gfx: &mut Renderer) -> engine::Sdl3Result {
+    fn draw(&mut self, _state: &GameState, gfx: &mut Renderer) -> EngineResult<()> {
         gfx.set_draw_color(Color {
             r: 100,
             g: 100,
@@ -70,7 +71,7 @@ impl Component<GameState> for Player {
         Ok(())
     }
 
-    fn update(&mut self, _state: &mut GameState, ctx: &mut Ctx) -> engine::Sdl3Result {
+    fn update(&mut self, _state: &mut GameState, ctx: &mut Ctx) -> EngineResult<()> {
         if ctx.is_key_held(Keys::D) {
             self.rect.x += 100.0 * ctx.dt;
             self.sprite.dest_rect.x += 10.0 * ctx.dt;
@@ -84,15 +85,15 @@ impl Component<GameState> for Player {
         Ok(())
     }
 
-    fn kill(&mut self, _state: &mut GameState, _ctx: &mut Ctx) -> engine::Sdl3Result {
+    fn kill(&mut self, _state: &mut GameState, _ctx: &mut Ctx) -> EngineResult<()> {
         Ok(())
     }
 }
 
-fn main() -> engine::Sdl3Result {
-    let mut engine = engine::Engine::new(GameState {}).unwrap();
+fn main() -> EngineResult<()> {
+    let mut engine = Engine::new(GameState {}).unwrap();
 
-    engine.create_window("arigato", 640, 360, WindowFlags::DEFAULT.into())?;
+    engine.create_window("Test", 640, 360, WindowFlags::DEFAULT.into())?;
     engine.add::<Player>();
 
     engine.run()?;

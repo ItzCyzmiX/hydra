@@ -1,4 +1,5 @@
 #![allow(dead_code)]
+pub mod color;
 pub mod component;
 pub mod ctx;
 pub mod engine;
