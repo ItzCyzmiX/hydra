@@ -1,3 +1,5 @@
+use std::marker::{PhantomData, PhantomPinned};
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SDL_FRect {
@@ -84,12 +86,14 @@ pub union SDL_Event {
 
 #[repr(C)]
 pub struct SDL_Renderer {
-    pub _private: [u8; 0],
+    _private: [u8; 0],
+    _marker: PhantomData<(*mut u8, PhantomPinned)>,
 }
 
 #[repr(C)]
 pub struct SDL_Window {
-    pub _private: [u8; 0],
+    _private: [u8; 0],
+    _marker: PhantomData<(*mut u8, PhantomPinned)>,
 }
 
 #[link(name = "SDL3")]
@@ -123,6 +127,8 @@ unsafe extern "C" {
     pub fn SDL_PollEvent(event: *mut SDL_Event) -> bool;
 
     pub fn SDL_GetTicksNS() -> u64;
+
+    // pub fn SDL_CreateProperties();
 
     pub fn SDL_GetError() -> *const std::ffi::c_char;
 

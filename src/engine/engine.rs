@@ -9,6 +9,7 @@ use crate::ffi::sdl::{
 };
 
 use crate::engine::{renderer::Renderer, window::Window};
+use crate::ffi::sdl_mixer::MIX_Quit;
 use crate::objects::sprite::SpriteManager;
 use crate::utils::sdl_error;
 use std::collections::HashMap;
@@ -25,13 +26,14 @@ pub struct Engine<T> {
 }
 
 impl<T> Engine<T> {
-    pub fn add<C: Component<T> + 'static>(&mut self) {
+    pub fn add<C: Component<T> + 'static>(&mut self) -> EngineResult<()> {
         let gfx = self
             .renderer
             .as_mut()
             .expect("Call create_window before adding components");
-        let component = C::create(&mut self.state, &mut self.ctx, gfx);
+        let component = C::create(&mut self.state, &mut self.ctx, gfx)?;
         self.components.push(Box::new(component));
+        Ok(())
     }
 }
 
@@ -48,6 +50,7 @@ impl<T> Drop for Engine<T> {
         self.renderer.take();
         self.window.take();
         unsafe {
+            MIX_Quit();
             SDL_Quit();
         }
     }
@@ -68,7 +71,7 @@ impl<T> Engine<T> {
             state: state,
             window: None,
             renderer: None,
-            ctx: Ctx::new(),
+            ctx: Ctx::new()?,
         })
     }
 

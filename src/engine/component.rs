@@ -4,7 +4,7 @@ use crate::{
 };
 
 pub trait Component<S> {
-    fn create(state: &mut S, ctx: &mut Ctx, _gfx: &mut Renderer) -> Self
+    fn create(state: &mut S, ctx: &mut Ctx, _gfx: &mut Renderer) -> EngineResult<Self>
     where
         Self: Sized;
 

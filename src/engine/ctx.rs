@@ -1,6 +1,9 @@
 use std::collections::HashSet;
 
-use crate::enums::{Keys, MouseButton};
+use crate::{
+    engine::audio::Audio,
+    enums::{Keys, MouseButton},
+};
 
 pub struct Ctx {
     pub dt: f32,
@@ -8,17 +11,19 @@ pub struct Ctx {
     pub(crate) button_pressed: HashSet<u8>,
     pub(crate) running: bool,
     pub(crate) mouse_pos: (f32, f32),
+    pub audio: Audio,
 }
 
 impl Ctx {
-    pub(crate) fn new() -> Self {
-        Ctx {
+    pub(crate) fn new() -> Result<Self, String> {
+        Ok(Ctx {
             dt: 0.0,
             keys_pressed: HashSet::new(),
             button_pressed: HashSet::new(),
             running: true,
             mouse_pos: (0.0, 0.0),
-        }
+            audio: Audio::new()?,
+        })
     }
 
     pub fn is_key_held(&self, key: Keys) -> bool {

@@ -15,8 +15,10 @@ struct Player {
 }
 
 impl Component<GameState> for Player {
-    fn create(_state: &mut GameState, _ctx: &mut Ctx, gfx: &mut Renderer) -> Self {
-        Player {
+    fn create(_state: &mut GameState, ctx: &mut Ctx, gfx: &mut Renderer) -> EngineResult<Self> {
+        ctx.audio.load_sfx("examples/sans.mp3", "sans")?;
+
+        Ok(Player {
             rect: Rect::new(0.0, 0.0, 100.0, 100.0),
             sprite: Sprite::new(
                 "examples/ultron.jpg",
@@ -35,7 +37,7 @@ impl Component<GameState> for Player {
 
             point1: Point { x: 0.0, y: 0.0 },
             point2: Point { x: 100.0, y: 100.0 },
-        }
+        })
     }
 
     fn on(&mut self, _state: &mut GameState, ctx: &mut Ctx, event: &Event) -> EngineResult<()> {
@@ -44,6 +46,8 @@ impl Component<GameState> for Player {
                 Keys::SPACE => {
                     self.sprite.kill();
                     self.sprite2.kill();
+
+                    ctx.audio.play_sfx("sanss")?;
                 }
                 Keys::ESCAPE => ctx.exit(),
                 _ => {}
@@ -99,7 +103,7 @@ fn main() -> EngineResult<()> {
     let mut engine = Engine::new(GameState {}).unwrap();
 
     engine.create_window("Test", 640, 360, WindowFlags::RESIZABLE.into())?;
-    engine.add::<Player>();
+    engine.add::<Player>()?;
 
     engine.run()?;
 

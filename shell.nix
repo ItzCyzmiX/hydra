@@ -11,10 +11,14 @@ pkgs.mkShell {
   buildInputs = [
     pkgs.sdl3
     pkgs.sdl3-image
+    pkgs.sdl3-ttf
+    pkgs.sdl3-mixer
   ];
   LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
     pkgs.sdl3
     pkgs.sdl3-image
+    pkgs.sdl3-ttf
+    pkgs.sdl3-mixer
     pkgs.wayland
     pkgs.libxkbcommon
     pkgs.libGL
