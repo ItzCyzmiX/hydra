@@ -18,10 +18,20 @@ impl Component<GameState> for Player {
     fn create(_state: &mut GameState, _ctx: &mut Ctx, gfx: &mut Renderer) -> Self {
         Player {
             rect: Rect::new(0.0, 0.0, 100.0, 100.0),
-            sprite: Sprite::new("ultron.jpg", Rect::new(0.0, 0.0, 100.0, 100.0), None, gfx)
-                .unwrap(),
-            sprite2: Sprite::new("ultron.jpg", Rect::new(100.0, 0.0, 100.0, 100.0), None, gfx)
-                .unwrap(),
+            sprite: Sprite::new(
+                "examples/ultron.jpg",
+                Rect::new(0.0, 0.0, 100.0, 100.0),
+                None,
+                gfx,
+            )
+            .unwrap(),
+            sprite2: Sprite::new(
+                "examples/ultron.jpg",
+                Rect::new(100.0, 0.0, 100.0, 100.0),
+                None,
+                gfx,
+            )
+            .unwrap(),
 
             point1: Point { x: 0.0, y: 0.0 },
             point2: Point { x: 100.0, y: 100.0 },
