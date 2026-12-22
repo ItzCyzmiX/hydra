@@ -1,8 +1,8 @@
-use crate::sdl::SDL_DestroyWindow;
+use crate::ffi::sdl::SDL_DestroyWindow;
 
 #[derive(Debug)]
 pub struct Window {
-    pub(crate) sdl_window: *mut crate::sdl::SDL_Window,
+    pub(crate) sdl_window: *mut crate::ffi::sdl::SDL_Window,
     pub title: String,
     pub width: i32,
     pub height: i32,

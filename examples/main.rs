@@ -1,12 +1,7 @@
-use hydra::{
-    color::Color,
-    component::Component,
-    ctx::Ctx,
-    engine::{Engine, EngineResult},
+use hydra3::{
+    Color, Component, Ctx, Engine, EngineResult, Renderer, Sprite,
     enums::{DrawMode, Event, Keys, MouseButton, WindowFlags},
-    renderer::Renderer,
     shapes::{Point, Rect},
-    sprite::Sprite,
 };
 
 struct GameState {}

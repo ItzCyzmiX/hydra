@@ -1,6 +1,6 @@
 use std::ffi::{c_char, c_void};
 
-use crate::sdl::{SDL_FRect, SDL_Renderer};
+use crate::ffi::sdl::{SDL_FRect, SDL_Renderer};
 
 #[repr(C)]
 pub struct SDL_Surface {

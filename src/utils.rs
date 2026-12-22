@@ -1,4 +1,4 @@
-use crate::sdl::SDL_GetError;
+use crate::ffi::sdl::SDL_GetError;
 use std::ffi::CStr;
 
 pub(crate) fn sdl_error() -> String {

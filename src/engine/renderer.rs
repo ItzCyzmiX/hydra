@@ -1,18 +1,18 @@
 use crate::color::Color;
-use crate::engine::EngineResult;
+use crate::engine::engine::EngineResult;
 use crate::enums::DrawMode;
-use crate::sdl::{
+use crate::ffi::sdl::{
     SDL_DestroyRenderer, SDL_FRect, SDL_RenderFillRect, SDL_RenderLine, SDL_RenderPoint,
     SDL_RenderRect, SDL_SetRenderDrawColor,
 };
-use crate::sdl_image::SDL_RenderTexture;
+use crate::ffi::sdl_image::SDL_RenderTexture;
+use crate::objects::sprite::{Sprite, SpriteManager};
 use crate::shapes::{Point, Rect};
-use crate::sprite::{Sprite, SpriteManager};
 use crate::utils::sdl_error;
 
 #[derive(Debug)]
 pub struct Renderer {
-    pub(crate) sdl_renderer: *mut crate::sdl::SDL_Renderer,
+    pub(crate) sdl_renderer: *mut crate::ffi::sdl::SDL_Renderer,
     pub(crate) sprite_manager: SpriteManager,
 }
 

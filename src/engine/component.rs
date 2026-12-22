@@ -1,4 +1,7 @@
-use crate::{ctx::Ctx, engine::EngineResult, enums::Event, renderer::Renderer};
+use crate::{
+    engine::{Renderer, ctx::Ctx, engine::EngineResult},
+    enums::Event,
+};
 
 pub trait Component<S> {
     fn create(state: &mut S, ctx: &mut Ctx, _gfx: &mut Renderer) -> Self

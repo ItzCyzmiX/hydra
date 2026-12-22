@@ -1,16 +1,16 @@
-use crate::component::Component;
-use crate::ctx::Ctx;
+use crate::engine::component::Component;
+use crate::engine::ctx::Ctx;
 use crate::enums::{Event, Keys};
-use crate::sdl::{
+use crate::ffi::sdl::{
     SDL_CreateRenderer, SDL_CreateWindow, SDL_DestroyWindow, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP,
     SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_EVENT_MOUSE_BUTTON_UP, SDL_EVENT_MOUSE_MOTION, SDL_EVENT_QUIT,
     SDL_Event, SDL_GetError, SDL_GetTicksNS, SDL_Init, SDL_PollEvent, SDL_Quit, SDL_RenderClear,
     SDL_RenderPresent, SDL_SetRenderDrawColor,
 };
 
-use crate::sprite::SpriteManager;
+use crate::engine::{renderer::Renderer, window::Window};
+use crate::objects::sprite::SpriteManager;
 use crate::utils::sdl_error;
-use crate::{renderer::Renderer, window::Window};
 use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 

@@ -5,8 +5,8 @@ use std::{
 };
 
 use crate::{
-    renderer::Renderer,
-    sdl_image::{
+    engine::renderer::Renderer,
+    ffi::sdl_image::{
         IMG_Load, SDL_CreateTextureFromSurface, SDL_DestroySurface, SDL_DestroyTexture, SDL_Texture,
     },
     shapes::Rect,

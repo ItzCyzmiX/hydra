@@ -1,6 +1,22 @@
 [package]
-name = "hydra"
+name = "hydra3"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.99.1"
+description = "a component based game library backed by SDL3"
+license = "MIT"
+repository = "https://github.com/ItzCyzmiX/hydra"
+readme = "README.md"
+keywords = ["sdl3", "gamedev", "game-engine", "graphics"]
+categories = ["game-development", "api-bindings"]
+links = "SDL3"
+build = "build.rs"
 
-[dependencies]
+exclude = ["libs/*", "*.dll", "*.so*", "*.lib", "target/*"]
+
+[build-dependencies]
+pkg-config = "0.3"
+
+[package.metadata.docs.rs]
+# docs.rs has no SDL3 installed; build.rs skips linking when DOCS_RS is set.
+targets = ["x86_64-unknown-linux-gnu"]
