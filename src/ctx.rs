@@ -30,7 +30,7 @@ impl Ctx {
     }
 
     pub fn get_mouse_position(&self) -> (f32, f32) {
-        return self.mouse_pos;
+        self.mouse_pos
     }
 
     pub fn exit(&mut self) {

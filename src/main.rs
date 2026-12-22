@@ -93,7 +93,7 @@ impl Component<GameState> for Player {
 fn main() -> EngineResult<()> {
     let mut engine = Engine::new(GameState {}).unwrap();
 
-    engine.create_window("Test", 640, 360, WindowFlags::DEFAULT.into())?;
+    engine.create_window("Test", 640, 360, WindowFlags::RESIZABLE.into())?;
     engine.add::<Player>();
 
     engine.run()?;
