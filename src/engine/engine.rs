@@ -9,7 +9,7 @@ use crate::ffi::sdl::{
 };
 
 use crate::engine::{renderer::Renderer, window::Window};
-use crate::ffi::sdl_mixer::MIX_Quit;
+use crate::ffi::sdl_mixer::{MIX_DestroyMixer, MIX_Quit};
 use crate::objects::sprite::SpriteManager;
 use crate::utils::sdl_error;
 use std::collections::HashMap;
@@ -50,6 +50,7 @@ impl<T> Drop for Engine<T> {
         self.renderer.take();
         self.window.take();
         unsafe {
+            MIX_DestroyMixer(self.ctx.audio.mixer);
             MIX_Quit();
             SDL_Quit();
         }

@@ -5,10 +5,10 @@ use crate::{
     ffi::{
         sdl::{SDL_CreateProperties, SDL_DestroyProperties, SDL_SetNumberProperty},
         sdl_mixer::{
-            MIX_Audio, MIX_CreateMixerDevice, MIX_CreateTrack, MIX_DestroyAudio, MIX_DestroyMixer,
-            MIX_DestroyTrack, MIX_GetTrackGain, MIX_Init, MIX_LoadAudio, MIX_PauseTrack,
-            MIX_PlayAudio, MIX_PlayTrack, MIX_SetTrackAudio, MIX_SetTrackGain, MIX_Track,
-            MIX_TrackPaused, MIX_TrackPlaying, SDL_Mixer,
+            MIX_Audio, MIX_CreateMixerDevice, MIX_CreateTrack, MIX_DestroyAudio, MIX_DestroyTrack,
+            MIX_GetTrackGain, MIX_Init, MIX_LoadAudio, MIX_PauseTrack, MIX_PlayAudio,
+            MIX_PlayTrack, MIX_SetTrackAudio, MIX_SetTrackGain, MIX_Track, MIX_TrackPaused,
+            MIX_TrackPlaying, SDL_Mixer,
         },
     },
     utils::sdl_error,
@@ -40,8 +40,6 @@ impl Drop for Audio {
                 MIX_DestroyAudio(music.audio);
                 MIX_DestroyTrack(music.track);
             }
-
-            MIX_DestroyMixer(self.mixer);
         }
     }
 }
