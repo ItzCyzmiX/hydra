@@ -12,7 +12,15 @@ categories = ["game-development", "api-bindings"]
 links = "SDL3"
 build = "build.rs"
 
-exclude = ["libs/*", "*.dll", "*.so*", "*.lib", "target/*"]
+exclude = [
+    "shell.nix",
+    "examples/",
+    "libs/*",
+    "*.dll",
+    "*.so*",
+    "*.lib",
+    "target/*",
+]
 
 [build-dependencies]
 pkg-config = "0.3"
