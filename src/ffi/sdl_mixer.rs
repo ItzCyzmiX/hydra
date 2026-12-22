@@ -34,9 +34,13 @@ unsafe extern "C" {
 
     pub fn MIX_Quit();
 
-    pub fn MIX_CreateMixerDevice(devid: c_uint, spec: *const SDL_AudioSpec) -> *mut SDL_Mixer;
+    pub fn MIX_CreateMixerDevice(devid: u64, spec: *const SDL_AudioSpec) -> *mut SDL_Mixer;
+
+    pub fn MIX_DestroyMixer(mixer: *mut SDL_Mixer);
 
     pub fn MIX_CreateTrack(mixer: *mut SDL_Mixer) -> *mut MIX_Track;
+
+    pub fn MIX_DestroyTrack(track: *mut MIX_Track);
 
     pub fn MIX_LoadAudio(
         mixer: *mut SDL_Mixer,
@@ -44,9 +48,21 @@ unsafe extern "C" {
         precoded: bool,
     ) -> *mut MIX_Audio;
 
+    pub fn MIX_DestroyAudio(audio: *mut MIX_Audio);
+
     pub fn MIX_SetTrackAudio(track: *mut MIX_Track, audio: *mut MIX_Audio) -> bool;
 
-    pub fn MIX_PlayTrack(track: *mut MIX_Track, options: c_uint) -> bool;
+    pub fn MIX_PlayTrack(track: *mut MIX_Track, options: u64) -> bool;
+
+    pub fn MIX_TrackPlaying(track: *mut MIX_Track) -> bool;
+
+    pub fn MIX_PauseTrack(track: *mut MIX_Track) -> bool;
+
+    pub fn MIX_TrackPaused(track: *mut MIX_Track) -> bool;
+
+    pub fn MIX_SetTrackGain(track: *mut MIX_Track, gain: f32) -> bool;
+
+    pub fn MIX_GetTrackGain(track: *mut MIX_Track) -> f32;
 
     pub fn MIX_PlayAudio(mixer: *mut SDL_Mixer, audio: *mut MIX_Audio) -> bool;
 }

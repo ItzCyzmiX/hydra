@@ -128,7 +128,9 @@ unsafe extern "C" {
 
     pub fn SDL_GetTicksNS() -> u64;
 
-    // pub fn SDL_CreateProperties();
+    pub fn SDL_CreateProperties() -> u64;
+    pub fn SDL_SetNumberProperty(props: u64, name: *const std::ffi::c_char, value: i64) -> bool;
+    pub fn SDL_DestroyProperties(props: u64);
 
     pub fn SDL_GetError() -> *const std::ffi::c_char;
 

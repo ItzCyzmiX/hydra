@@ -4,6 +4,7 @@ pub mod ctx;
 mod engine;
 pub mod renderer;
 mod window;
+pub use audio::MusicPlaybackState;
 pub use component::Component;
 pub use ctx::Ctx;
 pub use engine::{Engine, EngineResult};

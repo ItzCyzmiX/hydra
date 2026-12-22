@@ -1,5 +1,5 @@
 use hydra3::{
-    Color, Component, Ctx, Engine, EngineResult, Renderer, Sprite,
+    Color, Component, Ctx, Engine, EngineResult, MusicPlaybackState, Renderer, Sprite,
     enums::{DrawMode, Event, Keys, MouseButton, WindowFlags},
     shapes::{Point, Rect},
 };
@@ -16,7 +16,8 @@ struct Player {
 
 impl Component<GameState> for Player {
     fn create(_state: &mut GameState, ctx: &mut Ctx, gfx: &mut Renderer) -> EngineResult<Self> {
-        ctx.audio.load_sfx("examples/sans.mp3", "sans")?;
+        ctx.audio
+            .load_music("examples/sans.mp3", "sans", true, 1.0)?;
 
         Ok(Player {
             rect: Rect::new(0.0, 0.0, 100.0, 100.0),
@@ -46,10 +47,18 @@ impl Component<GameState> for Player {
                 Keys::SPACE => {
                     self.sprite.kill();
                     self.sprite2.kill();
-
-                    ctx.audio.play_sfx("sanss")?;
+                    match ctx.audio.get_music_state("sans") {
+                        MusicPlaybackState::Paused | MusicPlaybackState::Stopped => {
+                            ctx.audio.play_music("sans")?
+                        }
+                        MusicPlaybackState::Playing => ctx.audio.pause_music("sans")?,
+                    }
                 }
                 Keys::ESCAPE => ctx.exit(),
+
+                Keys::DOWN => ctx
+                    .audio
+                    .set_music_vol("sans", ctx.audio.get_music_vol("sans") - 0.1)?,
                 _ => {}
             },
 
