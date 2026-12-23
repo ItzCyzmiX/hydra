@@ -91,7 +91,7 @@ impl Audio {
         unsafe {
             validate_asset(path, self.suported_file_types.into())?;
 
-            let c_str = CString::new(path).expect(&format!("Couldn't load {path}"));
+            let c_str = CString::new(path).unwrap_or_else(|_| panic!("Couldn't load music {path}"));
             let audio = MIX_LoadAudio(self.mixer, c_str.as_ptr(), false);
             if audio.is_null() {
                 return Err(EngineError::Sdl {
@@ -192,9 +192,9 @@ impl Audio {
             }
 
             if MIX_TrackPaused(music.track) {
-                return Ok(MusicPlaybackState::Paused);
+                Ok(MusicPlaybackState::Paused)
             } else {
-                return Ok(MusicPlaybackState::Stopped);
+                Ok(MusicPlaybackState::Stopped)
             }
         }
     }
@@ -220,16 +220,14 @@ impl Audio {
             kind: "Music".into(),
             id: id.into(),
         })?;
-        unsafe {
-            return Ok(MIX_GetTrackGain(music.track));
-        }
+        unsafe { Ok(MIX_GetTrackGain(music.track)) }
     }
 
     pub fn load_sfx(&mut self, path: &str, id: &str) -> EngineResult<()> {
         unsafe {
             validate_asset(path, self.suported_file_types.into())?;
 
-            let c_str = CString::new(path).expect(&format!("Couldn't load sfx {path}"));
+            let c_str = CString::new(path).unwrap_or_else(|_| panic!("Couldn't load sfx {path}"));
             let audio = MIX_LoadAudio(self.mixer, c_str.as_ptr(), false);
 
             if audio.is_null() {

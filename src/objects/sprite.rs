@@ -55,7 +55,7 @@ impl Sprite {
             });
         }
 
-        let c_path = CString::new(path).expect(&format!("Couldn't load {path}"));
+        let c_path = CString::new(path).unwrap_or_else(|_| panic!("Couldn't load sprite {path}"));
 
         unsafe {
             let surface = IMG_Load(c_path.as_ptr());

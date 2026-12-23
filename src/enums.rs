@@ -181,9 +181,9 @@ pub enum MouseButton {
     Other,
 }
 
-impl Into<MouseButton> for u8 {
-    fn into(self) -> MouseButton {
-        match self {
+impl From<u8> for MouseButton {
+    fn from(val: u8) -> Self {
+        match val {
             1 => MouseButton::Left,
             2 => MouseButton::Middle,
             3 => MouseButton::Right,
@@ -192,9 +192,9 @@ impl Into<MouseButton> for u8 {
     }
 }
 
-impl Into<u8> for MouseButton {
-    fn into(self) -> u8 {
-        match self {
+impl From<MouseButton> for u8 {
+    fn from(val: MouseButton) -> u8 {
+        match val {
             MouseButton::Left => 1,
             MouseButton::Middle => 2,
             MouseButton::Right => 3,

@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod component;
 pub mod ctx;
+#[allow(clippy::module_inception)]
 mod engine;
 pub mod renderer;
 mod window;

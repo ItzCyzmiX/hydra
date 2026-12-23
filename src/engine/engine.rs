@@ -71,7 +71,7 @@ impl<T> Engine<T> {
 
 impl<T> Drop for Engine<T> {
     fn drop(&mut self) {
-        while self.components.len() > 0 {
+        while !self.components.is_empty() {
             self.components
                 .pop()
                 .unwrap()
@@ -102,7 +102,7 @@ impl<T> Engine<T> {
 
         Ok(Engine {
             components: Vec::new(),
-            state: state,
+            state,
             window: None,
             renderer: None,
             ctx: Ctx::new()?,
@@ -119,8 +119,7 @@ impl<T> Engine<T> {
         let title_c = CString::new(title).unwrap();
 
         unsafe {
-            let sdl_window =
-                SDL_CreateWindow(title_c.as_ptr(), width as i32, height as i32, flags as u64);
+            let sdl_window = SDL_CreateWindow(title_c.as_ptr(), width as i32, height as i32, flags);
             if sdl_window.is_null() {
                 return Err(EngineError::Sdl {
                     call: "SDL_CreateWindow",
@@ -278,7 +277,7 @@ impl<T> Engine<T> {
                     });
                 }
                 for component in self.components.iter_mut() {
-                    component.draw(&mut self.state, &mut self.renderer.as_mut().unwrap())?;
+                    component.draw(&self.state, self.renderer.as_mut().unwrap())?;
                 }
 
                 if !SDL_RenderPresent(sdl_renderer) {

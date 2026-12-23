@@ -32,8 +32,7 @@ pub(crate) fn validate_asset(
             message: format!(
                 "Its of invalid format (expected one of {})",
                 suported_file_types.iter().format(", ")
-            )
-            .into(),
+            ),
         });
     }
     Ok(())
