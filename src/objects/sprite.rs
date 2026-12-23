@@ -5,7 +5,8 @@ use std::{
 };
 
 use crate::{
-    engine::renderer::Renderer,
+    EngineResult,
+    engine::{EngineError, renderer::Renderer},
     ffi::sdl_image::{
         IMG_Load, SDL_CreateTextureFromSurface, SDL_DestroySurface, SDL_DestroyTexture, SDL_Texture,
     },
@@ -40,7 +41,7 @@ impl Sprite {
         dest_rect: Rect,
         source_rect: Option<Rect>,
         gfx: &mut Renderer,
-    ) -> Result<Self, String> {
+    ) -> EngineResult<Self> {
         if let Some(texture) = gfx
             .sprite_manager
             .textures
@@ -54,19 +55,25 @@ impl Sprite {
             });
         }
 
-        let c_path = CString::new(path).map_err(|e| e.to_string())?;
+        let c_path = CString::new(path).expect(&format!("Couldn't load {path}"));
 
         unsafe {
             let surface = IMG_Load(c_path.as_ptr());
             if surface.is_null() {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "IMG_Load",
+                    message: sdl_error(),
+                });
             }
 
             let raw = SDL_CreateTextureFromSurface(gfx.sdl_renderer, surface);
             SDL_DestroySurface(surface);
 
             if raw.is_null() {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateTextureFromSurface",
+                    message: sdl_error(),
+                });
             }
 
             let texture = Rc::new(Texture(raw));

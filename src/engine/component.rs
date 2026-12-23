@@ -4,15 +4,15 @@ use crate::{
 };
 
 pub trait Component<S> {
-    fn create(state: &mut S, ctx: &mut Ctx, _gfx: &mut Renderer) -> EngineResult<Self>
+    fn create(state: &mut S, ctx: &mut Ctx<S>, _gfx: &mut Renderer) -> EngineResult<Self>
     where
         Self: Sized;
 
-    fn on(&mut self, _state: &mut S, _ctx: &mut Ctx, _event: &Event) -> EngineResult<()> {
+    fn on(&mut self, _state: &mut S, _ctx: &mut Ctx<S>, _event: &Event) -> EngineResult<()> {
         Ok(())
     }
 
-    fn update(&mut self, _state: &mut S, _ctx: &mut Ctx) -> EngineResult<()> {
+    fn update(&mut self, _state: &mut S, _ctx: &mut Ctx<S>) -> EngineResult<()> {
         Ok(())
     }
 
@@ -20,7 +20,7 @@ pub trait Component<S> {
         Ok(())
     }
 
-    fn kill(&mut self, _state: &mut S, _ctx: &mut Ctx) -> EngineResult<()> {
+    fn free(&mut self, _state: &mut S, _ctx: &mut Ctx<S>) -> EngineResult<()> {
         Ok(())
     }
 }

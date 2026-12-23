@@ -1,5 +1,5 @@
 use crate::color::Color;
-use crate::engine::engine::EngineResult;
+use crate::engine::engine::{EngineError, EngineResult};
 use crate::enums::DrawMode;
 use crate::ffi::sdl::{
     SDL_DestroyRenderer, SDL_FRect, SDL_RenderFillRect, SDL_RenderLine, SDL_RenderPoint,
@@ -40,12 +40,18 @@ impl Renderer {
             match fill {
                 DrawMode::Filled => {
                     if !SDL_RenderFillRect(self.sdl_renderer, &sdl_rect) {
-                        return Err(sdl_error());
+                        return Err(EngineError::Sdl {
+                            call: "SDL_RenderFillRect",
+                            message: sdl_error(),
+                        });
                     }
                 }
                 DrawMode::Outlined => {
                     if !SDL_RenderRect(self.sdl_renderer, &sdl_rect) {
-                        return Err(sdl_error());
+                        return Err(EngineError::Sdl {
+                            call: "SDL_RenderRect",
+                            message: sdl_error(),
+                        });
                     }
                 }
             }
@@ -57,7 +63,10 @@ impl Renderer {
     pub fn draw_point(&self, point: Point) -> EngineResult<()> {
         unsafe {
             if !SDL_RenderPoint(self.sdl_renderer, point.x, point.y) {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_RenderPoint",
+                    message: sdl_error(),
+                });
             }
             Ok(())
         }
@@ -66,7 +75,10 @@ impl Renderer {
     pub fn draw_line(&self, point1: Point, point2: Point) -> EngineResult<()> {
         unsafe {
             if !SDL_RenderLine(self.sdl_renderer, point1.x, point1.y, point2.x, point2.y) {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_RenderLine",
+                    message: sdl_error(),
+                });
             }
             Ok(())
         }
@@ -100,7 +112,10 @@ impl Renderer {
                 },
                 &dstrect,
             ) {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_RenderTexture",
+                    message: sdl_error(),
+                });
             }
 
             Ok(())
@@ -110,7 +125,10 @@ impl Renderer {
     pub fn set_draw_color(&self, c: Color) -> EngineResult<()> {
         unsafe {
             if !SDL_SetRenderDrawColor(self.sdl_renderer, c.r, c.g, c.b, c.a) {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_SetRenderDrawColor",
+                    message: sdl_error(),
+                });
             }
             Ok(())
         }

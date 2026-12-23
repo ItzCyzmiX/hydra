@@ -4,7 +4,7 @@ use crate::enums::{Event, Keys};
 use crate::ffi::sdl::{
     SDL_CreateRenderer, SDL_CreateWindow, SDL_DestroyWindow, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP,
     SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_EVENT_MOUSE_BUTTON_UP, SDL_EVENT_MOUSE_MOTION, SDL_EVENT_QUIT,
-    SDL_Event, SDL_GetError, SDL_GetTicksNS, SDL_Init, SDL_PollEvent, SDL_Quit, SDL_RenderClear,
+    SDL_Event, SDL_GetTicksNS, SDL_Init, SDL_PollEvent, SDL_Quit, SDL_RenderClear,
     SDL_RenderPresent, SDL_SetRenderDrawColor,
 };
 
@@ -13,28 +13,60 @@ use crate::ffi::sdl_mixer::{MIX_DestroyMixer, MIX_Quit};
 use crate::objects::sprite::SpriteManager;
 use crate::utils::sdl_error;
 use std::collections::HashMap;
-use std::ffi::{CStr, CString};
+use std::ffi::CString;
 
-pub type EngineResult<T> = Result<T, String>;
+pub type EngineResult<T> = Result<T, EngineError>;
 
 pub struct Engine<T> {
     renderer: Option<Renderer>,
     window: Option<Window>,
     components: Vec<Box<dyn Component<T>>>,
     pub state: T,
-    pub ctx: Ctx,
+    pub ctx: Ctx<T>,
+}
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
+pub struct ComponentID(pub u64);
+
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
+pub enum EngineError {
+    #[error("no window: Call create_window before adding components or running")]
+    NoWindow,
+
+    #[error("SDL call {call} failed: {message}")]
+    Sdl { call: &'static str, message: String },
+
+    #[error("failed to load {path}, {message}")]
+    AssetLoad { path: String, message: String },
+
+    #[error("a {kind} with the id {id} does not exist")]
+    AssetId { kind: String, id: String },
+
+    #[error("no component with this id exists")]
+    InvalidComponentId { id: ComponentID },
+    #[error(transparent)]
+    Other(#[from] Box<dyn std::error::Error + Send + Sync>),
 }
 
 impl<T> Engine<T> {
-    pub fn add<C: Component<T> + 'static>(&mut self) -> EngineResult<()> {
-        let gfx = self
-            .renderer
-            .as_mut()
-            .expect("Call create_window before adding components");
+    pub fn add<C: Component<T> + 'static>(&mut self) -> EngineResult<ComponentID> {
+        let Some(gfx) = self.renderer.as_mut() else {
+            return Err(EngineError::NoWindow);
+        };
         let component = C::create(&mut self.state, &mut self.ctx, gfx)?;
         self.components.push(Box::new(component));
-        Ok(())
+        Ok(ComponentID((self.components.len() - 1) as u64))
     }
+
+    //     pub fn kill(&mut self, id: ComponentID) -> EngineResult<ComponentID> {
+    //         if id.0 >= self.components.len() as u64 {
+    //             return Err(EngineError::InvalidComponentId { id: id });
+    //         }
+    //         self.components.remove(id.0 as usize);
+    //
+    //         Ok(id)
+    //     }
 }
 
 impl<T> Drop for Engine<T> {
@@ -43,7 +75,7 @@ impl<T> Drop for Engine<T> {
             self.components
                 .pop()
                 .unwrap()
-                .kill(&mut self.state, &mut self.ctx)
+                .free(&mut self.state, &mut self.ctx)
                 .expect("Couldnt kill component");
         }
 
@@ -60,10 +92,11 @@ impl<T> Drop for Engine<T> {
 impl<T> Engine<T> {
     pub fn new(state: T) -> EngineResult<Engine<T>> {
         unsafe {
-            if !SDL_Init(0x20 | 0x400) {
-                return Err(CStr::from_ptr(SDL_GetError())
-                    .to_string_lossy()
-                    .into_owned());
+            if !SDL_Init(0x20 | 0x400 | 0x10) {
+                return Err(EngineError::Sdl {
+                    call: "SDL_Init",
+                    message: sdl_error(),
+                });
             }
         };
 
@@ -89,13 +122,19 @@ impl<T> Engine<T> {
             let sdl_window =
                 SDL_CreateWindow(title_c.as_ptr(), width as i32, height as i32, flags as u64);
             if sdl_window.is_null() {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateWindow",
+                    message: sdl_error(),
+                });
             }
 
             let sdl_renderer = SDL_CreateRenderer(sdl_window, std::ptr::null());
             if sdl_renderer.is_null() {
                 SDL_DestroyWindow(sdl_window);
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateRenderer",
+                    message: sdl_error(),
+                });
             }
 
             self.window = Some(Window {
@@ -125,17 +164,26 @@ impl<T> Engine<T> {
     pub fn run(&mut self) -> EngineResult<()> {
         unsafe {
             let Some(sdl_renderer) = self.renderer.as_ref().map(|r| r.sdl_renderer) else {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateRenderer",
+                    message: sdl_error(),
+                });
             };
             if sdl_renderer.is_null() {
-                return Err("Window not created!".to_string());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateRenderer",
+                    message: sdl_error(),
+                });
             }
 
             let Some(sdl_window) = self.window.as_ref().map(|r| r.sdl_window) else {
-                return Err(sdl_error());
+                return Err(EngineError::Sdl {
+                    call: "SDL_CreateWindow",
+                    message: sdl_error(),
+                });
             };
             if sdl_window.is_null() {
-                return Err("Window not created!".to_string());
+                return Err(EngineError::NoWindow);
             }
 
             let mut last_time = SDL_GetTicksNS();
@@ -213,17 +261,31 @@ impl<T> Engine<T> {
                     component.update(&mut self.state, &mut self.ctx)?;
                 }
 
+                for command in std::mem::take(&mut self.ctx.commands) {
+                    command(self)?;
+                }
+
                 if !SDL_SetRenderDrawColor(sdl_renderer, 0, 0, 0, 255) {
-                    return Err(sdl_error());
+                    return Err(EngineError::Sdl {
+                        call: "SDL_SetRenderDrawColor",
+                        message: sdl_error(),
+                    });
                 }
                 if !SDL_RenderClear(sdl_renderer) {
-                    return Err(sdl_error());
+                    return Err(EngineError::Sdl {
+                        call: "SDL_RenderClear",
+                        message: sdl_error(),
+                    });
                 }
                 for component in self.components.iter_mut() {
                     component.draw(&mut self.state, &mut self.renderer.as_mut().unwrap())?;
                 }
+
                 if !SDL_RenderPresent(sdl_renderer) {
-                    return Err(sdl_error());
+                    return Err(EngineError::Sdl {
+                        call: "SDL_RenderPresent",
+                        message: sdl_error(),
+                    });
                 }
             }
         }

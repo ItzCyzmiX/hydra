@@ -1,6 +1,10 @@
 use hydra3::{
     Color, Component, Ctx, Engine, EngineResult, MusicPlaybackState, Renderer, Sprite,
-    enums::{DrawMode, Event, Keys, MouseButton, WindowFlags},
+    enums::{
+        DrawMode,
+        Event::{self},
+        Keys, MouseButton, WindowFlags,
+    },
     shapes::{Point, Rect},
 };
 
@@ -15,7 +19,11 @@ struct Player {
 }
 
 impl Component<GameState> for Player {
-    fn create(_state: &mut GameState, ctx: &mut Ctx, gfx: &mut Renderer) -> EngineResult<Self> {
+    fn create(
+        _state: &mut GameState,
+        ctx: &mut Ctx<GameState>,
+        gfx: &mut Renderer,
+    ) -> EngineResult<Self> {
         ctx.audio
             .load_music("examples/sans.mp3", "sans", true, 1.0)?;
 
@@ -26,28 +34,31 @@ impl Component<GameState> for Player {
                 Rect::new(0.0, 0.0, 100.0, 100.0),
                 None,
                 gfx,
-            )
-            .unwrap(),
+            )?,
             sprite2: Sprite::new(
                 "examples/ultron.jpg",
                 Rect::new(100.0, 0.0, 100.0, 100.0),
                 None,
                 gfx,
-            )
-            .unwrap(),
+            )?,
 
             point1: Point { x: 0.0, y: 0.0 },
             point2: Point { x: 100.0, y: 100.0 },
         })
     }
 
-    fn on(&mut self, _state: &mut GameState, ctx: &mut Ctx, event: &Event) -> EngineResult<()> {
+    fn on(
+        &mut self,
+        _state: &mut GameState,
+        ctx: &mut Ctx<GameState>,
+        event: &Event,
+    ) -> EngineResult<()> {
         match event {
             Event::KeyReleased(key) => match *key {
                 Keys::SPACE => {
                     self.sprite.kill();
                     self.sprite2.kill();
-                    match ctx.audio.get_music_state("sans") {
+                    match ctx.audio.get_music_state("sans")? {
                         MusicPlaybackState::Paused | MusicPlaybackState::Stopped => {
                             ctx.audio.play_music("sans")?
                         }
@@ -58,7 +69,7 @@ impl Component<GameState> for Player {
 
                 Keys::DOWN => ctx
                     .audio
-                    .set_music_vol("sans", ctx.audio.get_music_vol("sans") - 0.1)?,
+                    .set_music_vol("sans", ctx.audio.get_music_vol("sans")? - 0.1)?,
                 _ => {}
             },
 
@@ -89,7 +100,7 @@ impl Component<GameState> for Player {
         Ok(())
     }
 
-    fn update(&mut self, _state: &mut GameState, ctx: &mut Ctx) -> EngineResult<()> {
+    fn update(&mut self, _state: &mut GameState, ctx: &mut Ctx<GameState>) -> EngineResult<()> {
         if ctx.is_key_held(Keys::D) {
             self.rect.x += 100.0 * ctx.dt;
             self.sprite.dest_rect.x += 10.0 * ctx.dt;
@@ -103,13 +114,13 @@ impl Component<GameState> for Player {
         Ok(())
     }
 
-    fn kill(&mut self, _state: &mut GameState, _ctx: &mut Ctx) -> EngineResult<()> {
+    fn free(&mut self, _state: &mut GameState, _ctx: &mut Ctx<GameState>) -> EngineResult<()> {
         Ok(())
     }
 }
 
 fn main() -> EngineResult<()> {
-    let mut engine = Engine::new(GameState {}).unwrap();
+    let mut engine = Engine::new(GameState {})?;
 
     engine.create_window("Test", 640, 360, WindowFlags::RESIZABLE.into())?;
     engine.add::<Player>()?;
