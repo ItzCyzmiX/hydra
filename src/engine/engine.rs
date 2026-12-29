@@ -1,4 +1,4 @@
-use crate::engine::component::Component;
+use crate::engine::component::{Component, ComponentID};
 use crate::engine::ctx::Ctx;
 use crate::enums::{Event, Keys};
 use crate::ffi::sdl::{
@@ -22,11 +22,8 @@ pub struct Engine<T> {
     window: Option<Window>,
     components: Vec<Box<dyn Component<T>>>,
     pub state: T,
-    pub ctx: Ctx<T>,
+    pub ctx: Ctx,
 }
-
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
-pub struct ComponentID(pub u64);
 
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
@@ -43,8 +40,9 @@ pub enum EngineError {
     #[error("a {kind} with the id {id} does not exist")]
     AssetId { kind: String, id: String },
 
-    #[error("no component with this id exists")]
-    InvalidComponentId { id: ComponentID },
+    #[error("a component with the id {id} does not exist")]
+    InvalidComponentId { id: u64 },
+
     #[error(transparent)]
     Other(#[from] Box<dyn std::error::Error + Send + Sync>),
 }
@@ -56,17 +54,18 @@ impl<T> Engine<T> {
         };
         let component = C::create(&mut self.state, &mut self.ctx, gfx)?;
         self.components.push(Box::new(component));
+
         Ok(ComponentID((self.components.len() - 1) as u64))
     }
 
-    //     pub fn kill(&mut self, id: ComponentID) -> EngineResult<ComponentID> {
-    //         if id.0 >= self.components.len() as u64 {
-    //             return Err(EngineError::InvalidComponentId { id: id });
-    //         }
-    //         self.components.remove(id.0 as usize);
-    //
-    //         Ok(id)
-    //     }
+    pub fn kill(&mut self, id: ComponentID) -> EngineResult<()> {
+        if id.0 >= self.components.len() as u64 {
+            return Err(EngineError::InvalidComponentId { id: id.0 });
+        }
+        self.components.remove(id.0 as usize);
+
+        Ok(())
+    }
 }
 
 impl<T> Drop for Engine<T> {
@@ -258,10 +257,6 @@ impl<T> Engine<T> {
 
                 for component in self.components.iter_mut() {
                     component.update(&mut self.state, &mut self.ctx)?;
-                }
-
-                for command in std::mem::take(&mut self.ctx.commands) {
-                    command(self)?;
                 }
 
                 if !SDL_SetRenderDrawColor(sdl_renderer, 0, 0, 0, 255) {

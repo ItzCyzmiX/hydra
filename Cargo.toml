@@ -13,7 +13,7 @@ links = "SDL3"
 build = "build.rs"
 
 exclude = [
-    "shell.nix",
+    "flake.nix",
     "examples/",
     "libs/*",
     "*.dll",
