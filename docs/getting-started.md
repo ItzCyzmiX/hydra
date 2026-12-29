@@ -38,5 +38,5 @@ cargo run --example main
 The example is a small game demonstrating the component lifecycle, shared state,
 keyboard input, rectangle rendering, and collision checks.
 
-See [lifecycle and shared state](docs/lifecycle.md) for engine setup details and
-[components](docs/components.md) for the callback interface.
+See [lifecycle and shared state](lifecycle.md) for engine setup details and
+[components](components.md) for the callback interface.

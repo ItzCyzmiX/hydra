@@ -49,4 +49,4 @@ gfx.draw_sprite(&mut sprite)?;
 Use `Some(source_rect)` to draw only a region of the image. Textures are cached by path
 while a live sprite holds them. `sprite.kill()` releases the sprite's reference and
 `sprite.is_alive()` reports whether it still has a texture.
-Image load failures are returned as `EngineError`; see [errors](docs/errors.md).
+Image load failures are returned as `EngineError`; see [errors](errors.md).

@@ -47,4 +47,4 @@ The `Ctx` passed to callbacks provides:
 | `get_mouse_position()`  | Latest mouse coordinates as an `(x, y)` pair              |
 | `exit()`                | Request that the engine loop stop                         |
 
-See [input](docs/input.md), [audio](docs/audio.md), and [components](docs/components.md) for callback-specific usage.
+See [input](input.md), [audio](audio.md), and [components](components.md) for callback-specific usage.

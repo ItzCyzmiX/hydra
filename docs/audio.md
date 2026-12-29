@@ -35,4 +35,4 @@ let volume = ctx.audio.get_music_vol("theme")?;
 `MusicPlaybackState` is `Stopped`, `Playing`, or `Paused`. Supported file extensions
 are `mp3`, `wav`, `ogg`, `flac`, and `mid`.
 Operations that refer to an unknown ID return an `EngineError::AssetId`. See
-[errors](docs/errors.md).
+[errors](errors.md).

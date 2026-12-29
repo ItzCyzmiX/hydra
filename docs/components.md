@@ -59,5 +59,5 @@ let id: ComponentID = engine.add::<Player>()?;
 `free` callback; `free` is called for components still registered when the engine is
 dropped. Because IDs are the components' current vector positions, removing one shifts
 the positions of later components. Avoid reusing IDs after removal.
-See [lifecycle and shared state](docs/lifecycle.md) for frame ordering and shared state,
-and [input](docs/input.md) for event handling.
+See [lifecycle and shared state](lifecycle.md) for frame ordering and shared state,
+and [input](input.md) for event handling.
